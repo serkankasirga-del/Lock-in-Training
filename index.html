@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lock-in SPCM Trainer</title>
+  <meta name="description" content="Interactive simulator for learning to use lock-in amplifiers in scanning photocurrent microscopy." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M5 16c3-8 6-8 9 0s6 8 9 0" fill="none" stroke="var(--accent)" stroke-width="2.2" />
+        <circle cx="16" cy="16" r="2.2" fill="var(--accent)" />
+      </svg>
+      <div>
+        <h1>Lock-in SPCM Trainer</h1>
+        <p>Lock-in detection for scanning photocurrent microscopy</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <label class="inline">Lesson <select id="lessonSel"></select></label>
+      <label class="inline">Speed <select id="speedSel"></select></label>
+      <button id="pauseBtn" type="button">Pause</button>
+      <button id="resetBtn" type="button" title="Restore default settings">Reset</button>
+      <button id="primerBtn" type="button" class="primary">Primer</button>
+      <button id="themeBtn" type="button" title="Toggle light/dark" aria-label="Toggle colour theme">◐</button>
+    </div>
+  </header>
+
+  <nav class="chain" id="chain" aria-label="Signal chain"></nav>
+
+  <main class="layout">
+    <aside class="controls" id="controls" aria-label="Settings"></aside>
+
+    <section class="center">
+      <div class="panel" id="lockinPanel">
+        <div class="panel-head">
+          <h2>Lock-in amplifier — front panel</h2>
+          <div class="leds">
+            <span class="led" id="ledIn">INPUT OVLD</span>
+            <span class="led" id="ledOut">OUTPUT OVLD</span>
+            <span class="led" id="ledPre">PRE-AMP SAT</span>
+          </div>
+        </div>
+        <div class="readout">
+          <div class="disp"><span class="lbl c-x">X</span><span class="val" id="vX">—</span><div class="bar"><i id="barX"></i></div></div>
+          <div class="disp"><span class="lbl c-y">Y</span><span class="val" id="vY">—</span><div class="bar"><i id="barY"></i></div></div>
+          <div class="disp"><span class="lbl">R</span><span class="val" id="vR">—</span><div class="bar"><i id="barR"></i></div></div>
+          <div class="disp"><span class="lbl">θ</span><span class="val" id="vT">—</span><div class="bar phasebar"><i id="barT"></i></div></div>
+        </div>
+        <div class="phase-row">
+          <span>Reference phase θ = <b id="phaseVal">0°</b></span>
+          <button type="button" data-dphase="-90">−90°</button>
+          <button type="button" data-dphase="90">+90°</button>
+          <button type="button" data-dphase="180">+180°</button>
+          <button type="button" id="autoPhaseBtn" class="primary">AUTO PHASE</button>
+          <span class="stats" id="stats"></span>
+        </div>
+        <div class="chart-head">
+          <span class="legend"><i class="sw c-x-bg"></i>X <i class="sw c-y-bg"></i>Y <i class="sw dashed"></i>ideal (noise-free, settled)</span>
+          <span>
+            <label class="inline">Window <select id="spanSel">
+              <option value="auto">auto</option><option value="0.1">0.1 s</option><option value="1">1 s</option><option value="10">10 s</option><option value="60">60 s</option>
+            </select></label>
+            <label class="inline">Scale <select id="scaleSel"><option value="fs">± full scale</option><option value="auto">auto</option></select></label>
+          </span>
+        </div>
+        <canvas id="chart" class="cv cv-chart" aria-label="Lock-in output versus time"></canvas>
+      </div>
+
+      <div class="row2">
+        <div class="panel">
+          <div class="panel-head"><h2>Oscilloscope — lock-in input</h2><span class="sub" id="scopeInfo"></span></div>
+          <canvas id="scope" class="cv cv-mid" aria-label="Lock-in input waveform"></canvas>
+          <p class="caption">Pre-amp output (DC-coupled), triggered on the chopper reference. Dashed: the lock-in's internal reference sine at phase θ. With weak signals the square wave drowns in broadband noise — the lock-in recovers it by keeping only a narrow band around f<sub>ref</sub>.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Spectrum at the lock-in input</h2><span class="sub">in the lock-in's noise bandwidth</span></div>
+          <canvas id="spectrum" class="cv cv-mid" aria-label="Input spectrum"></canvas>
+          <canvas id="zoom" class="cv cv-small" aria-label="Spectrum zoomed around the reference frequency"></canvas>
+          <p class="caption">Top: noise floor (density × √ENBW), signal harmonics and mains lines. Bottom: zoom around f<sub>ref</sub> — the lock-in filter (shaded) and what each tone leaves at the output (filled dot).</p>
+        </div>
+      </div>
+
+      <div class="panel" id="mapPanel">
+        <div class="panel-head">
+          <h2>Scanning photocurrent microscope</h2>
+          <div class="scan-buttons">
+            <button type="button" id="scanBtn" class="primary">Start scan</button>
+            <button type="button" id="finishBtn">Finish now</button>
+            <button type="button" id="clearBtn">Clear</button>
+            <span class="sub" id="scanInfo"></span>
+          </div>
+        </div>
+        <div class="maps">
+          <figure>
+            <figcaption>
+              Sample · click to park the laser
+              <select id="viewSel" aria-label="Sample view"><option value="optical">optical</option><option value="pc">true photocurrent</option></select>
+            </figcaption>
+            <canvas id="sampleCv" class="cv cv-map" aria-label="Sample view"></canvas>
+          </figure>
+          <figure>
+            <figcaption>
+              Lock-in map
+              <select id="mapQtySel" aria-label="Map quantity"><option value="X">X</option><option value="Y">Y</option><option value="R">R</option><option value="T">θ</option></select>
+              <span class="sub" id="hoverInfo"></span>
+            </figcaption>
+            <canvas id="mapCv" class="cv cv-map" aria-label="Measured map"></canvas>
+          </figure>
+          <figure>
+            <figcaption>Line profile — <span id="profileLabel">row through the laser</span></figcaption>
+            <canvas id="profileCv" class="cv cv-map" aria-label="Line profile"></canvas>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <aside class="tutor" aria-label="Tutor">
+      <div class="card" id="lessonCard"></div>
+      <div class="card" id="changeCard">
+        <h3>What just happened</h3>
+        <div id="changeBody"><p class="muted">Change any setting — the tutor explains what it means and what it did to your measurement.</p></div>
+        <details id="historyBox"><summary>Earlier changes</summary><ol id="history"></ol></details>
+      </div>
+      <div class="card">
+        <h3>Measurement health</h3>
+        <ul class="health" id="health"></ul>
+      </div>
+      <div class="card">
+        <h3>Key numbers <span class="sub">at the source contact (brightest feature)</span></h3>
+        <table class="kv" id="numbers"></table>
+      </div>
+      <div class="card">
+        <h3>Noise budget <span class="sub">at f<sub>ref</sub>, share of noise power</span></h3>
+        <div id="budget"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal" id="primer" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="primerTitle">
+      <button type="button" class="close" id="primerClose" aria-label="Close">×</button>
+      <h2 id="primerTitle">Primer: lock-in detection in scanning photocurrent microscopy</h2>
+      <h3>The experiment</h3>
+      <p>In <b>scanning photocurrent microscopy (SPCM)</b> a laser is focused to a diffraction-limited spot and raster-scanned over a device — here a 2D semiconductor flake between two metal contacts. At every position the current flowing through the external circuit is recorded. Photocurrent appears where a built-in electric field (Schottky barriers at the contacts, p–n junctions, grain boundaries, doping inhomogeneities) or a temperature gradient (photothermoelectric effect) separates or drives the photo-excited carriers. The map tells you <i>where</i> the fields are and, through its sign, <i>which way</i> they point.</p>
+      <p>The photocurrents are small (pA–nA) and sit on top of drift, 1/f noise, mains pickup and the dark current. So the light is <b>modulated</b> — with a mechanical chopper or by modulating the laser — and the current is measured with a <b>lock-in amplifier</b> referenced to the modulation.</p>
+      <h3>What the lock-in does</h3>
+      <ol>
+        <li><b>Front end.</b> A transimpedance pre-amp turns the photocurrent into a voltage, V = −G·I (gain G in V/A). Its bandwidth falls as G rises.</li>
+        <li><b>Mixing.</b> The input is multiplied by two reference sinusoids at f<sub>ref</sub> = n·f<sub>mod</sub>, shifted by θ and θ + 90°. A signal component at exactly f<sub>ref</sub> becomes DC. Everything else becomes an AC term at its frequency difference |f − f<sub>ref</sub>| (and at f + f<sub>ref</sub>).</li>
+        <li><b>Low-pass filtering.</b> A cascade of RC filters (time constant τ, slope 6–24 dB/oct) keeps the DC and suppresses the rest. Only noise inside the <b>equivalent noise bandwidth</b> ENBW ≈ 1/(4τ)…5/(64τ) around f<sub>ref</sub> survives.</li>
+        <li><b>Outputs.</b> X = R cos(φ − θ), Y = R sin(φ − θ), where R is the <b>RMS</b> amplitude of the signal's Fourier component at f<sub>ref</sub> and φ its phase. For chopped light that is √2/π ≈ 0.45 × the peak photocurrent.</li>
+      </ol>
+      <h3>The trade-offs you will practise</h3>
+      <table class="kv">
+        <tr><th>Noise in X</th><td>e<sub>n</sub>(f<sub>ref</sub>) × √ENBW — longer τ, quieter output</td></tr>
+        <tr><th>Settling</th><td>4.6 τ, 6.6 τ, 8.4 τ, 10 τ (6, 12, 18, 24 dB/oct) to reach 99 %</td></tr>
+        <tr><th>Scanning</th><td>dwell per pixel ≥ settling time, or the map smears along the scan direction</td></tr>
+        <tr><th>f<sub>mod</sub></th><td>above 1/f noise, between mains harmonics, below every bandwidth in the chain</td></tr>
+        <tr><th>Gain</th><td>as high as possible while bandwidth ≥ 5 f<sub>mod</sub> and no saturation</td></tr>
+        <tr><th>Sensitivity</th><td>full scale just above the strongest signal; dynamic reserve for big interference</td></tr>
+        <tr><th>Phase</th><td>auto-phase on a known feature, then keep θ fixed and map X (signed), not R</td></tr>
+      </table>
+      <h3>How to use this trainer</h3>
+      <ul>
+        <li>Every slider changes the simulated experiment immediately. The <b>tutor</b> (right) explains each change, keeps a live health check and lists the noise budget.</li>
+        <li>Click on the <b>sample</b> to park the laser on a feature; watch the oscilloscope, spectrum and the lock-in output.</li>
+        <li><b>Start scan</b> to record a map with the current settings. Use the speed selector or <b>Finish now</b> for long scans.</li>
+        <li>Work through the <b>lessons</b> (top bar) — each one sets up a realistic problem with goals that are checked live.</li>
+      </ul>
+      <p class="muted">Model notes: instrument numbers (input noise, pre-amp gain–bandwidth, input impedances) are typical values, not those of a specific product. Noise is Gaussian; the lock-in filter is integrated in time, and beat terms (mains, 2f) use the exact filter response.</p>
+    </div>
+  </div>
+
+  <script src="js/physics.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/plots.js"></script>
+  <script src="js/tutor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
