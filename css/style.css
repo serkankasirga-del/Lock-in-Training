@@ -307,3 +307,5 @@ label.inline { display: inline-flex; gap: 6px; align-items: center; font-size: 1
   .topbar { position: static; padding: 10px 16px; }
   #lessonSel { max-width: 200px; }
 }
+
+.errbar { background: var(--bad); color: #fff; font-size: 13px; padding: 6px 16px; position: relative; z-index: 30; }

@@ -1,4 +1,4 @@
-/* app.js — GUI: controls, render loop, plots, maps, tutor panels and lessons. */
+/* app.js \u2014 GUI: controls, render loop, plots, maps, tutor panels and lessons. */
 (function () {
   'use strict';
   const LIT = globalThis.LIT;
@@ -20,7 +20,7 @@
       try {
         localStorage.setItem('lit.' + k, JSON.stringify(v));
       } catch (e) {
-        /* storage unavailable — fine */
+        /* storage unavailable \u2014 fine */
       }
     },
   };
@@ -51,7 +51,7 @@
     {
       title: 'Sample & photocurrent', id: 'sec-sample', items: [
         { key: 'Ipk', type: 'log', min: 1e-12, max: 1e-6, unit: 'A' },
-        { key: 'Rs', type: 'log', min: 10, max: 1e10, unit: 'Ω' },
+        { key: 'Rs', type: 'log', min: 10, max: 1e10, unit: '\u03a9' },
         { key: 'Cin', type: 'log', min: 1e-12, max: 1e-8, unit: 'F' },
         { key: 'tauDet', type: 'log', min: 1e-9, max: 0.1, unit: 's' },
       ],
@@ -60,7 +60,7 @@
       title: 'Modulation & environment', id: 'sec-mod', items: [
         { key: 'fmod', type: 'log', min: 1, max: 2e5, unit: 'Hz' },
         { key: 'waveform', type: 'select', options: [['square', 'Optical chopper (square)'], ['sine', 'Sine (laser diode / AOM)']] },
-        { key: 'fline', type: 'select', num: true, options: [[50, '50 Hz (Europe, Asia…)'], [60, '60 Hz (Americas…)']] },
+        { key: 'fline', type: 'select', num: true, options: [[50, '50 Hz (Europe, Asia\u2026)'], [60, '60 Hz (Americas\u2026)']] },
         { key: 'iline', type: 'log', min: 1e-14, max: 1e-8, unit: 'A' },
         { key: 'fc', type: 'log', min: 1, max: 1e5, unit: 'Hz' },
         { key: 'rin', type: 'log', min: 1e-7, max: 1e-2, unit: '', exp: true },
@@ -68,7 +68,7 @@
     },
     {
       title: 'Front end', id: 'sec-fe', items: [
-        { key: 'mode', type: 'select', options: [['current', 'Current pre-amp (transimpedance)'], ['voltage', 'Lock-in voltage input (10 MΩ)']] },
+        { key: 'mode', type: 'select', options: [['current', 'Current pre-amp (transimpedance)'], ['voltage', 'Lock-in voltage input (10 M\u03a9)']] },
         { key: 'gain', type: 'select', num: true, options: P.GAIN_LIST.map((g) => [g, fmt(g, 'V/A')]) },
       ],
     },
@@ -78,15 +78,15 @@
         { key: 'tau', type: 'select', num: true, options: P.TAU_LIST.map((v) => [v, fmt(v, 's')]) },
         { key: 'slope', type: 'select', num: true, options: [6, 12, 18, 24].map((v) => [v, v + ' dB/oct']) },
         { key: 'reserve', type: 'select', options: Object.entries(P.RESERVE).map(([k, v]) => [k, v.label]) },
-        { key: 'phase', type: 'lin', min: -180, max: 180, step: 0.1, unit: '°' },
+        { key: 'phase', type: 'lin', min: -180, max: 180, step: 0.1, unit: '\u00b0' },
         { key: 'harmonic', type: 'select', num: true, options: [1, 2, 3].map((v) => [v, v + 'f' + (v === 1 ? ' (fundamental)' : '')]) },
       ],
     },
     {
       title: 'Scan', id: 'sec-scan', items: [
-        { key: 'scanN', type: 'select', num: true, options: [16, 32, 64, 128].map((v) => [v, `${v} × ${v} pixels`]) },
+        { key: 'scanN', type: 'select', num: true, options: [16, 32, 64, 128].map((v) => [v, `${v} \u00d7 ${v} pixels`]) },
         { key: 'dwell', type: 'select', num: true, options: P.DWELL_LIST.map((v) => [v, fmt(v, 's')]) },
-        { key: 'spot', type: 'log', min: 0.3, max: 5, unit: 'µm', plain: true },
+        { key: 'spot', type: 'log', min: 0.3, max: 5, unit: '\u00b5m', plain: true },
       ],
     },
   ];
@@ -136,7 +136,7 @@
     const ib = document.createElement('button');
     ib.type = 'button';
     ib.className = 'info';
-    ib.textContent = 'ⓘ';
+    ib.textContent = '\u24d8';
     ib.title = 'What is this?';
     ib.setAttribute('aria-label', 'Explain ' + info.label);
     ib.addEventListener('click', () => showInfo(key));
@@ -182,7 +182,7 @@
       });
       r.addEventListener('change', () => finishDrag(key));
       tx.addEventListener('change', () => {
-        let v = item.type === 'log' && !item.plain && !item.exp ? PL.parseSI(tx.value) : parseFloat(tx.value.replace('−', '-'));
+        let v = item.type === 'log' && !item.plain && !item.exp ? PL.parseSI(tx.value) : parseFloat(tx.value.replace('\u2212', '-'));
         if (!Number.isFinite(v)) {
           tx.value = textOf(item, p[key]);
           return;
@@ -223,7 +223,7 @@
     if (ctlEls.gain) ctlEls.gain.sel.disabled = p.mode !== 'current';
     $('mapQtySel').value = p.mapQty;
     $('speedSel').value = String(p.speed);
-    $('phaseVal').textContent = p.phase.toFixed(1) + '°';
+    $('phaseVal').textContent = p.phase.toFixed(1) + '\u00b0';
   }
 
   /* ------------------------------------------------------------------ */
@@ -252,7 +252,7 @@
     renderTutorPanels();
     renderChain();
     renderHints();
-    $('phaseVal').textContent = p.phase.toFixed(1) + '°';
+    $('phaseVal').textContent = p.phase.toFixed(1) + '\u00b0';
   }
 
   function narrate(key, oldV, newV, pOld, mOld) {
@@ -346,16 +346,16 @@
     // numbers
     const rows = [
       ['Signal at lock-in input', fmt(m.sigRms, 'V') + ' rms'],
-      ['Signal phase φ', m.sigPhase.toFixed(1) + '°'],
-      ['Δφ = φ − θ', m.dphi.toFixed(1) + '°'],
-      ['Share in X (cos Δφ)', m.xFraction.toFixed(3)],
-      ['Noise density at f_ref', fmt(m.noise.total, 'V/√Hz')],
+      ['Signal phase \u03c6', m.sigPhase.toFixed(1) + '\u00b0'],
+      ['\u0394\u03c6 = \u03c6 \u2212 \u03b8', m.dphi.toFixed(1) + '\u00b0'],
+      ['Share in X (cos \u0394\u03c6)', m.xFraction.toFixed(3)],
+      ['Noise density at f_ref', fmt(m.noise.total, 'V/\u221aHz')],
       ['ENBW', fmt(m.B, 'Hz')],
-      ['Noise in X (1σ)', fmt(m.outNoise, 'V')],
+      ['Noise in X (1\u03c3)', fmt(m.outNoise, 'V')],
       ['SNR', m.coeff ? m.snr.toPrecision(3) : '0'],
       ['Settling time (99 %)', fmt(m.settle, 's')],
-      ['Front-end transmission', `${(100 * m.feAtten).toFixed(1)} %, ${m.fePhase.toFixed(1)}°`],
-      ['Nearest mains harmonic', `${fmt(m.kNear * p.fline, 'Hz')} (Δ ${fmt(m.dNear, 'Hz')})`],
+      ['Front-end transmission', `${(100 * m.feAtten).toFixed(1)} %, ${m.fePhase.toFixed(1)}\u00b0`],
+      ['Nearest mains harmonic', `${fmt(m.kNear * p.fline, 'Hz')} (\u0394 ${fmt(m.dNear, 'Hz')})`],
       ['Mains residual in X/Y', fmt(m.lineOutPk, 'V')],
       ['Input peak / range', `${fmt(m.inputPk, 'V')} / ${fmt(m.inputRange, 'V')}`],
       ['Scan time', PL.fmtTime(m.scanTime)],
@@ -384,7 +384,7 @@
       v.className = 'v';
       const share = (it.v * it.v) / tot2;
       v.textContent = (100 * share).toFixed(share < 0.01 ? 2 : 0) + ' %';
-      v.title = fmt(it.v, 'V/√Hz');
+      v.title = fmt(it.v, 'V/\u221aHz');
       const bar = document.createElement('div');
       bar.className = 'bar';
       const i = document.createElement('i');
@@ -395,34 +395,34 @@
     }
     const tot = document.createElement('p');
     tot.className = 'sub';
-    tot.textContent = `Total ${fmt(m.noise.total, 'V/√Hz')} at the lock-in input; × √ENBW = ${fmt(m.outNoise, 'V')} in X.`;
+    tot.textContent = `Total ${fmt(m.noise.total, 'V/\u221aHz')} at the lock-in input; \u00d7 \u221aENBW = ${fmt(m.outNoise, 'V')} in X.`;
     bd.appendChild(tot);
-    // health → chain colours computed in renderChain
+    // health \u2192 chain colours computed in renderChain
   }
 
   function renderHints() {
     const fe = m.fe;
     const H = {
-      Ipk: `signal at lock-in ${fmt(m.sigRms, 'V')} rms (×${m.coeff.toFixed(3)} Fourier factor)`,
-      Rs: fe.mode === 'current' ? `Johnson noise ${fmt(Math.sqrt(P.FOURKT / p.Rs), 'A/√Hz')}` : `RC corner ${fmt(fe.frc, 'Hz')}`,
+      Ipk: `signal at lock-in ${fmt(m.sigRms, 'V')} rms (\u00d7${m.coeff.toFixed(3)} Fourier factor)`,
+      Rs: fe.mode === 'current' ? `Johnson noise ${fmt(Math.sqrt(P.FOURKT / p.Rs), 'A/\u221aHz')}` : `RC corner ${fmt(fe.frc, 'Hz')}`,
       Cin: fe.mode === 'current' ? `input pole ${fmt(fe.fdiv, 'Hz')}` : `RC corner ${fmt(fe.frc, 'Hz')}`,
       tauDet: `response corner ${fmt(fe.fdet, 'Hz')}`,
-      fmod: `f_ref ${fmt(m.F, 'Hz')} · nearest mains ${fmt(m.kNear * p.fline, 'Hz')} (Δ ${fmt(m.dNear, 'Hz')})`,
-      waveform: `fundamental = ${m.coeff.toFixed(3)} × I_pk (rms)`,
+      fmod: `f_ref ${fmt(m.F, 'Hz')} \u00b7 nearest mains ${fmt(m.kNear * p.fline, 'Hz')} (\u0394 ${fmt(m.dNear, 'Hz')})`,
+      waveform: `fundamental = ${m.coeff.toFixed(3)} \u00d7 I_pk (rms)`,
       fline: '',
       iline: `${fmt(m.lineInPk, 'V')} peak at the lock-in input`,
-      fc: `noise × ${m.noise.oneOverF.toFixed(2)} at f_ref`,
+      fc: `noise \u00d7 ${m.noise.oneOverF.toFixed(2)} at f_ref`,
       rin: `${(100 * (m.noise.items.find((i) => i.key === 'laser').v ** 2) / m.noise.total ** 2).toFixed(1)} % of noise power`,
-      mode: fe.mode === 'current' ? `inverting: adds 180° to φ` : `|Z| = ${fmt(fe.Rp, 'Ω')} ∥ ${fmt(fe.Ct, 'F')}`,
-      gain: fe.mode === 'current' ? `BW ${fmt(fe.fbw, 'Hz')} · R_in ${fmt(fe.Rin, 'Ω')} · peak out ${fmt(m.preampV, 'V')}` : 'not used in voltage mode',
-      sens: `signal = ${(100 * m.util).toFixed(m.util < 0.1 ? 1 : 0)} % of FS · input range ${fmt(m.inputRange, 'V')}`,
-      tau: `ENBW ${fmt(m.B, 'Hz')} · settles (99 %) in ${fmt(m.settle, 's')}`,
-      slope: `settling = ${P.SLOPES[p.slope].settle} τ`,
+      mode: fe.mode === 'current' ? `inverting: adds 180\u00b0 to \u03c6` : `|Z| = ${fmt(fe.Rp, '\u03a9')} \u2225 ${fmt(fe.Ct, 'F')}`,
+      gain: fe.mode === 'current' ? `BW ${fmt(fe.fbw, 'Hz')} \u00b7 R_in ${fmt(fe.Rin, '\u03a9')} \u00b7 peak out ${fmt(m.preampV, 'V')}` : 'not used in voltage mode',
+      sens: `signal = ${(100 * m.util).toFixed(m.util < 0.1 ? 1 : 0)} % of FS \u00b7 input range ${fmt(m.inputRange, 'V')}`,
+      tau: `ENBW ${fmt(m.B, 'Hz')} \u00b7 settles (99 %) in ${fmt(m.settle, 's')}`,
+      slope: `settling = ${P.SLOPES[p.slope].settle} \u03c4`,
       reserve: `input range ${fmt(m.inputRange, 'V')}, input peaks ${fmt(m.inputPk, 'V')}`,
-      phase: `signal phase φ = ${m.sigPhase.toFixed(1)}°`,
+      phase: `signal phase \u03c6 = ${m.sigPhase.toFixed(1)}\u00b0`,
       harmonic: `f_ref = ${fmt(m.F, 'Hz')}`,
-      scanN: `pixel ${(20 / p.scanN).toFixed(2)} µm`,
-      dwell: `settling ${fmt(m.settle, 's')} · scan ${PL.fmtTime(m.scanTime)}`,
+      scanN: `pixel ${(20 / p.scanN).toFixed(2)} \u00b5m`,
+      dwell: `settling ${fmt(m.settle, 's')} \u00b7 scan ${PL.fmtTime(m.scanTime)}`,
       spot: `peak photocurrent ${fmt(m.Ib, 'A')}`,
     };
     for (const k in ctlEls) ctlEls[k].hint.textContent = H[k] || '';
@@ -441,14 +441,14 @@
     };
     const blocks = [
       { t: 'Laser + chopper', sec: 'sec-mod', ids: ['mains', '1f', 'chop'], l: [`f_mod ${fmt(p.fmod, 'Hz')}`, p.waveform === 'square' ? 'square, 50 % duty' : 'sine'] },
-      { t: 'Sample', sec: 'sec-sample', ids: ['div'], l: [`I_pk ${fmt(p.Ipk, 'A')}`, `R_s ${fmt(p.Rs, 'Ω')}`] },
+      { t: 'Sample', sec: 'sec-sample', ids: ['div'], l: [`I_pk ${fmt(p.Ipk, 'A')}`, `R_s ${fmt(p.Rs, '\u03a9')}`] },
       fe.mode === 'current'
         ? { t: 'Pre-amp', sec: 'sec-fe', ids: ['presat', 'fe'], l: [`G ${fmt(fe.G, 'V/A')}`, `BW ${fmt(fe.fbw, 'Hz')}`] }
-        : { t: 'Direct input', sec: 'sec-fe', ids: ['fe', 'vmode'], l: [`|Z| ${fmt(fe.Rp, 'Ω')}`, `RC ${fmt(fe.frc, 'Hz')}`] },
-      { t: 'Mixer × reference', sec: 'sec-lia', ids: ['inovl', 'phase', 'noharm'], l: [`f_ref ${fmt(m.F, 'Hz')}`, `θ ${p.phase.toFixed(1)}°`] },
-      { t: 'Low-pass filter', sec: 'sec-lia', ids: ['ripple', 'snr', 'fewper'], l: [`τ ${fmt(p.tau, 's')}, ${p.slope} dB/oct`, `ENBW ${fmt(m.B, 'Hz')}`] },
-      { t: 'X, Y → DAQ', sec: 'sec-lia', ids: ['outovl', 'underuse'], l: [`FS ${fmt(p.sens, 'V')}`, `SNR ${m.coeff ? m.snr.toPrecision(3) : '0'}`] },
-      { t: 'Scan', sec: 'sec-scan', ids: ['dwell'], l: [`${p.scanN}² × ${fmt(p.dwell, 's')}`, PL.fmtTime(m.scanTime)] },
+        : { t: 'Direct input', sec: 'sec-fe', ids: ['fe', 'vmode'], l: [`|Z| ${fmt(fe.Rp, '\u03a9')}`, `RC ${fmt(fe.frc, 'Hz')}`] },
+      { t: 'Mixer \u00d7 reference', sec: 'sec-lia', ids: ['inovl', 'phase', 'noharm'], l: [`f_ref ${fmt(m.F, 'Hz')}`, `\u03b8 ${p.phase.toFixed(1)}\u00b0`] },
+      { t: 'Low-pass filter', sec: 'sec-lia', ids: ['ripple', 'snr', 'fewper'], l: [`\u03c4 ${fmt(p.tau, 's')}, ${p.slope} dB/oct`, `ENBW ${fmt(m.B, 'Hz')}`] },
+      { t: 'X, Y \u2192 DAQ', sec: 'sec-lia', ids: ['outovl', 'underuse'], l: [`FS ${fmt(p.sens, 'V')}`, `SNR ${m.coeff ? m.snr.toPrecision(3) : '0'}`] },
+      { t: 'Scan', sec: 'sec-scan', ids: ['dwell'], l: [`${p.scanN}\u00b2 \u00d7 ${fmt(p.dwell, 's')}`, PL.fmtTime(m.scanTime)] },
     ];
     const c = $('chain');
     c.innerHTML = '';
@@ -456,7 +456,7 @@
       if (i) {
         const a = document.createElement('div');
         a.className = 'arrow';
-        a.textContent = '→';
+        a.textContent = '\u2192';
         c.appendChild(a);
       }
       const d = document.createElement('button');
@@ -493,7 +493,7 @@
     T.LESSONS.forEach((L, i) => {
       const o = document.createElement('option');
       o.value = String(i);
-      o.textContent = (completed.has(L.id) ? '✓ ' : '') + L.title;
+      o.textContent = (completed.has(L.id) ? '\u2713 ' : '') + L.title;
       sel.appendChild(o);
     });
     sel.value = lesson ? String(T.LESSONS.indexOf(lesson.def)) : '';
@@ -519,7 +519,7 @@
     syncControls();
     buildLessonSelect();
     renderLesson();
-    showExplanation({ title: 'Lesson started: ' + def.title, what: 'Settings were reset for this lesson. Read the task in the lesson card, then experiment — every change is explained here.', effects: [], rule: '' });
+    showExplanation({ title: 'Lesson started: ' + def.title, what: 'Settings were reset for this lesson. Read the task in the lesson card, then experiment \u2014 every change is explained here.', effects: [], rule: '' });
     checkLesson();
     if (window.matchMedia('(max-width: 1380px)').matches) $('lessonCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -534,7 +534,7 @@
         <ul>
           <li>Click on the <b>right (drain) contact</b> in the sample view and watch X change sign.</li>
           <li>Set f<sub>mod</sub> to exactly 150 Hz and look at the zoomed spectrum.</li>
-          <li>Start a scan, then raise τ to 100 ms while it runs.</li>
+          <li>Start a scan, then raise \u03c4 to 100 ms while it runs.</li>
         </ul>
         <p class="sub">Lessons completed: ${completed.size} / ${T.LESSONS.length}</p>`;
       const b = document.createElement('button');
@@ -597,7 +597,7 @@
     nx.className = 'primary';
     nx.id = 'nextLesson';
     const idx = T.LESSONS.indexOf(L);
-    nx.textContent = idx < T.LESSONS.length - 1 ? 'Next lesson →' : 'Back to free play';
+    nx.textContent = idx < T.LESSONS.length - 1 ? 'Next lesson \u2192' : 'Back to free play';
     nx.hidden = !lesson.done;
     nx.addEventListener('click', () => startLesson(idx < T.LESSONS.length - 1 ? idx + 1 : null));
     btns.append(hint, rs, nx);
@@ -610,7 +610,7 @@
     for (let i = 0; i < lesson.hint; i++) {
       const d = document.createElement('div');
       d.className = 'hintbox';
-      d.textContent = '💡 ' + lesson.def.hints[i];
+      d.textContent = '\ud83d\udca1 ' + lesson.def.hints[i];
       hb.appendChild(d);
     }
   }
@@ -724,11 +724,15 @@
     const R = Math.hypot(z[0], z[1]);
     const th = Math.atan2(z[1], z[0]) / DEG;
     const fs = p.sens;
-    const ovl = (v) => (Math.abs(v) > fs ? ' ⚠' : '');
+    const ovl = (v) => (Math.abs(v) > fs ? ' \u26a0' : '');
+    if (!Number.isFinite(z[0]) || !Number.isFinite(z[1])) {
+      for (const id of ['vX', 'vY', 'vR', 'vT']) $(id).textContent = 'no reading';
+      return;
+    }
     $('vX').textContent = fmtSigned(z[0], 'V') + ovl(z[0]);
     $('vY').textContent = fmtSigned(z[1], 'V') + ovl(z[1]);
     $('vR').textContent = fmt(R, 'V', 4) + ovl(R);
-    $('vT').textContent = (th >= 0 ? '+' : '') + th.toFixed(1) + '°';
+    $('vT').textContent = (th >= 0 ? '+' : '') + th.toFixed(1) + '\u00b0';
     const bar = (el, v) => {
       const f = Math.max(-1, Math.min(1, v / fs));
       el.style.left = f >= 0 ? '50%' : 50 + 50 * f + '%';
@@ -752,9 +756,9 @@
       for (const q of pts) vx += (q.x - mx) ** 2;
       const sd = Math.sqrt(vx / (pts.length - 1));
       const neff = engine.chartSpan / (2 * P.SLOPES[p.slope].settle * p.tau / 4.6);
-      $('stats').textContent = `window: ⟨X⟩ = ${fmt(mx, 'V', 3)}, σ_X = ${fmt(sd, 'V', 2)}` + (neff > 10 ? `, ⟨X⟩/σ = ${(mx / sd).toFixed(1)}` : '');
+      $('stats').textContent = `window: \u27e8X\u27e9 = ${fmt(mx, 'V', 3)}, \u03c3_X = ${fmt(sd, 'V', 2)}` + (neff > 10 ? `, \u27e8X\u27e9/\u03c3 = ${(mx / sd).toFixed(1)}` : '');
     } else if (scanning()) {
-      $('stats').textContent = 'scanning…';
+      $('stats').textContent = 'scanning\u2026';
     }
   }
 
@@ -785,7 +789,7 @@
     }
     const sigPk = 0.5 * Math.abs(engine.fe.dc * beamI());
     const nrms = engine.noiseDensity(beamI()) * Math.sqrt(P.inputBandwidth(engine.fe));
-    $('scopeInfo').textContent = `I = ${fmt(beamI(), 'A')} · signal ±${fmt(sigPk, 'V', 2)} vs broadband noise ${fmt(nrms, 'V', 2)} rms`;
+    $('scopeInfo').textContent = `I = ${fmt(beamI(), 'A')} \u00b7 signal \u00b1${fmt(sigPk, 'V', 2)} vs broadband noise ${fmt(nrms, 'V', 2)} rms`;
   }
 
   function drawSpectrum() {
@@ -850,8 +854,8 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     const poles = fe.mode === 'current'
-      ? [[fe.fbw, 'pre-amp BW'], [fe.fdiv, 'R_in·C'], [fe.fdet, 'τ_det']]
-      : [[fe.frc, 'RC'], [fe.fdet, 'τ_det']];
+      ? [[fe.fbw, 'pre-amp BW'], [fe.fdiv, 'R_in\u00b7C'], [fe.fdet, '\u03c4_det']]
+      : [[fe.frc, 'RC'], [fe.fdet, '\u03c4_det']];
     for (const [f, lab] of poles) {
       if (f < fmin || f > fmax) continue;
       const px = ax.X(f);
@@ -947,7 +951,7 @@
     ctx.font = '10px system-ui';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(`zoom: f_ref ± ${fmt(W, 'Hz', 2)} · ○ at input, ● after filter · dashed: noise in ENBW`, box.x + 4, box.y + 3);
+    ctx.fillText(`zoom: f_ref \u00b1 ${fmt(W, 'Hz', 2)} \u00b7 \u25cb at input, \u25cf after filter \u00b7 dashed: noise in ENBW`, box.x + 4, box.y + 3);
   }
 
   /* ---------- maps ---------- */
@@ -1036,7 +1040,7 @@
     ctx.font = '10px system-ui';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillText('5 µm', w - sb / 2 - 10, h - 16);
+    ctx.fillText('5 \u00b5m', w - sb / 2 - 10, h - 16);
   }
 
   function qtyOf(x, y, q) {
@@ -1061,7 +1065,7 @@
       ctx.font = '13px system-ui';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('Press “Start scan”', iw / 2, ih / 2);
+      ctx.fillText('Press \u201cStart scan\u201d', iw / 2, ih / 2);
       return;
     }
     const N = sc.N;
@@ -1102,7 +1106,7 @@
     const fn = q === 'X' || q === 'Y' ? (t) => PL.cmap.diverging(2 * t - 1) : q === 'R' ? PL.cmap.viridis : PL.cmap.cyclic;
     const lo = q === 'X' || q === 'Y' ? -mx : q === 'R' ? 0 : -180;
     const hi = q === 'T' ? 180 : mx;
-    PL.colorbar(ctx, { x: iw + 4, y: 4, w: 10, h: ih - 8 }, fn, lo, hi, '', (v) => (q === 'T' ? v + '°' : fmt(v, 'V', 2)));
+    PL.colorbar(ctx, { x: iw + 4, y: 4, w: 10, h: ih - 8 }, fn, lo, hi, '', (v) => (q === 'T' ? v + '\u00b0' : fmt(v, 'V', 2)));
     if (mapHover) {
       ctx.strokeStyle = '#fff';
       ctx.strokeRect(mapHover.c * (iw / N), (N - 1 - mapHover.r) * (ih / N), iw / N, ih / N);
@@ -1120,7 +1124,7 @@
     if (sc && scanning()) r = sc.c > 0 ? sc.r : Math.max(0, sc.r - 1);
     else if (mapHover && sc) r = mapHover.r;
     else r = Math.max(0, Math.min(N - 1, Math.round(((engine.beam.y + 10) / 20) * N - 0.5)));
-    $('profileLabel').textContent = `row ${r + 1} of ${N} (y = ${sample.pixelCenter(N, r).toFixed(1)} µm)`;
+    $('profileLabel').textContent = `row ${r + 1} of ${N} (y = ${sample.pixelCenter(N, r).toFixed(1)} \u00b5m)`;
     const grid = sample.grid(N);
     const q = p.mapQty;
     const xs = [], ideal = [], meas = [];
@@ -1144,15 +1148,15 @@
       hi += pad;
     }
     const box = { x: 56, y: 6, w: w - 62, h: h - 24 };
-    const ax = PL.axes(ctx, box, { x: [-10, 10], y: [lo, hi], xfmt: (v) => v + ' µm', yfmt: (v) => (q === 'T' ? v + '°' : fmt(v, 'V', 2)) });
+    const ax = PL.axes(ctx, box, { x: [-10, 10], y: [lo, hi], xfmt: (v) => v + ' \u00b5m', yfmt: (v) => (q === 'T' ? v + '\u00b0' : fmt(v, 'V', 2)) });
     PL.polyline(ctx, xs.map(ax.X), ideal.map(ax.Y), T_.text, 1.3, [5, 4]);
     PL.polyline(ctx, xs.map(ax.X), meas.map(ax.Y), q === 'Y' ? T_.y : T_.x, 1.8);
     ctx.font = '10px system-ui';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
     ctx.fillStyle = T_.text;
-    ctx.fillText('dashed: ideal  ·  solid: measured ' + (q === 'T' ? 'θ' : q), box.x + box.w - 4, box.y + 3);
-    ctx.fillText('scan direction →', box.x + box.w - 4, box.y + 15);
+    ctx.fillText('dashed: ideal  \u00b7  solid: measured ' + (q === 'T' ? '\u03b8' : q), box.x + box.w - 4, box.y + 3);
+    ctx.fillText('scan direction \u2192', box.x + box.w - 4, box.y + 15);
   }
 
   function updateScanInfo() {
@@ -1162,9 +1166,9 @@
       const done = sc.r * sc.N + sc.c;
       const tot = sc.N * sc.N;
       const remain = (tot - done) * p.dwell * 1.1;
-      s = scanning() ? `${((100 * done) / tot).toFixed(0)} % · ${PL.fmtTime(remain)} left (sim. time)` : done >= tot ? 'complete' : `stopped at ${((100 * done) / tot).toFixed(0)} %`;
-      if (sc.changedDuring) s += ' · settings changed during scan';
-    } else s = `${p.scanN}×${p.scanN}, ${PL.fmtTime(m.scanTime)}`;
+      s = scanning() ? `${((100 * done) / tot).toFixed(0)} % \u00b7 ${PL.fmtTime(remain)} left (sim. time)` : done >= tot ? 'complete' : `stopped at ${((100 * done) / tot).toFixed(0)} %`;
+      if (sc.changedDuring) s += ' \u00b7 settings changed during scan';
+    } else s = `${p.scanN}\u00d7${p.scanN}, ${PL.fmtTime(m.scanTime)}`;
     $('scanInfo').textContent = s;
   }
 
@@ -1173,34 +1177,66 @@
   /* ------------------------------------------------------------------ */
   let last = performance.now();
   let frame = 0;
-  function loop(now) {
-    const wall = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    engine.chartSpan = chartSpan();
-    if (!paused) {
-      const simDt = wall * p.speed;
-      if (scanning()) engine.runScan(simDt);
-      else engine.runPark(simDt);
+  // Every stage runs in its own try/catch so one failing panel can never stop
+  // the simulation or blank the others.
+  function safe(name, fn) {
+    try {
+      fn();
+    } catch (e) {
+      reportError(name, e);
     }
+  }
+  function loop(now) {
+    requestAnimationFrame(loop); // schedule first: an exception below must not kill the loop
+    now = Number.isFinite(now) ? now : performance.now();
+    const wall = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    safe('simulation', () => {
+      engine.chartSpan = chartSpan();
+      if (!paused) {
+        const simDt = wall * p.speed;
+        if (scanning()) engine.runScan(simDt);
+        else engine.runPark(simDt);
+      }
+    });
     frame++;
-    drawChart();
-    updateReadout(now);
-    if (frame % 2 === 0 && !paused) drawScope();
+    safe('readout', () => updateReadout(now));
+    safe('strip chart', drawChart);
+    if (frame % 2 === 0 && !paused) safe('oscilloscope', drawScope);
     if (spectrumDirty || frame % 20 === 0) {
-      drawSpectrum();
       spectrumDirty = false;
+      safe('spectrum', drawSpectrum);
     }
     if (scanning() || frame % 10 === 0) {
-      drawSampleView();
-      drawMap();
-      drawProfile();
+      safe('sample view', drawSampleView);
+      safe('map', drawMap);
+      safe('line profile', drawProfile);
     }
     if (frame % 10 === 0) {
-      updateScanInfo();
-      checkLesson();
+      safe('scan info', updateScanInfo);
+      safe('lesson', checkLesson);
     }
-    requestAnimationFrame(loop);
   }
+
+  const reported = new Set();
+  function reportError(where, e) {
+    const msg = `${where}: ${(e && e.message) || e}`;
+    if (reported.has(msg)) return;
+    reported.add(msg);
+    if (window.console) console.error('[Lock-in trainer]', msg, e);
+    let bar = document.getElementById('errBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'errBar';
+      bar.className = 'errbar';
+      bar.setAttribute('role', 'alert');
+      document.body.prepend(bar);
+    }
+    const line = document.createElement('div');
+    line.textContent = 'Something went wrong in the ' + msg + ' (the rest keeps running). Please report this message.';
+    bar.appendChild(line);
+  }
+  window.addEventListener('error', (e) => reportError('page', e.error || e.message));
 
   function redrawAll() {
     PL.theme(true);
@@ -1234,7 +1270,7 @@
     const th = document.documentElement.dataset.theme;
     if (th === 'dark') return true;
     if (th === 'light') return false;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   }
   function syncDark() {
     document.documentElement.dataset.dark = effectiveDark() ? '1' : '0';
@@ -1246,7 +1282,7 @@
     for (const s of [0.1, 0.3, 1, 3, 10, 30, 100, 1000]) {
       const o = document.createElement('option');
       o.value = String(s);
-      o.textContent = s + '×';
+      o.textContent = s + '\u00d7';
       speedSel.appendChild(o);
     }
     speedSel.addEventListener('change', () => setParam('speed', +speedSel.value, { narrate: false }));
@@ -1280,7 +1316,9 @@
       store.set('theme', document.documentElement.dataset.theme);
       syncDark();
     });
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncDark);
+    const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    if (mq && mq.addEventListener) mq.addEventListener('change', syncDark);
+    else if (mq && mq.addListener) mq.addListener(syncDark); // older Safari
 
     document.querySelectorAll('[data-dphase]').forEach((b) =>
       b.addEventListener('click', () => {
@@ -1290,7 +1328,7 @@
       })
     );
     $('autoPhaseBtn').addEventListener('click', () => {
-      // average the reading over the visible window (as if waiting a few τ before pressing it)
+      // average the reading over the visible window (as if waiting a few \u03c4 before pressing it)
       let z = engine.output(beamI());
       const pts = engine.chart;
       if (!scanning() && pts.length > 10) {
@@ -1304,7 +1342,7 @@
       let v = p.phase + Math.atan2(z[1], z[0]) / DEG;
       v = ((((v + 180) % 360) + 360) % 360) - 180;
       setParam('phase', +v.toFixed(2));
-      toast('Auto-phase: θ = ' + v.toFixed(1) + '°');
+      toast('Auto-phase: \u03b8 = ' + v.toFixed(1) + '\u00b0');
     });
     $('mapQtySel').addEventListener('change', (e) => setParam('mapQty', e.target.value));
     $('viewSel').addEventListener('change', () => drawSampleView());
@@ -1343,7 +1381,7 @@
       const I = engine.pcAt(x, y);
       const near = P.FEATURES.reduce((a, f) => (Math.hypot(f.x - x, f.y - y) < Math.hypot(a.x - x, a.y - y) ? f : a));
       const what = Math.hypot(near.x - x, near.y - y) < 1.5 ? near.name : 'position';
-      toast(`Laser at (${x.toFixed(1)}, ${y.toFixed(1)}) µm — ${what}: I = ${fmt(I, 'A')}`);
+      toast(`Laser at (${x.toFixed(1)}, ${y.toFixed(1)}) \u00b5m \u2014 ${what}: I = ${fmt(I, 'A')}`);
       drawSampleView();
       drawProfile();
     });
@@ -1363,7 +1401,7 @@
       mapHover = { r: rr, c };
       const k = rr * sc.N + c;
       const v = Number.isNaN(sc.X[k]) ? NaN : qtyOf(sc.X[k], sc.Y[k], p.mapQty);
-      $('hoverInfo').textContent = Number.isFinite(v) ? (p.mapQty === 'T' ? v.toFixed(1) + '°' : fmt(v, 'V', 3)) : '';
+      $('hoverInfo').textContent = Number.isFinite(v) ? (p.mapQty === 'T' ? v.toFixed(1) + '\u00b0' : fmt(v, 'V', 3)) : '';
       if (!scanning()) {
         drawMap();
         drawProfile();
@@ -1378,15 +1416,21 @@
   function init() {
     const th = store.get('theme', null);
     if (th === 'dark' || th === 'light') document.documentElement.dataset.theme = th;
-    document.documentElement.dataset.dark = effectiveDark() ? '1' : '0';
-    buildControls();
-    wire();
-    apply(true);
-    syncControls();
-    buildLessonSelect();
-    renderLesson();
-    renderHistory();
-    updateScanButtons();
+    safe('theme', () => (document.documentElement.dataset.dark = effectiveDark() ? '1' : '0'));
+    safe('controls', buildControls);
+    safe('buttons', wire);
+    safe('model', () => apply(true));
+    safe('controls', syncControls);
+    safe('lessons', buildLessonSelect);
+    safe('lessons', renderLesson);
+    safe('history', renderHistory);
+    safe('scan buttons', updateScanButtons);
+    // show a first reading immediately instead of waiting for the first frame
+    safe('simulation', () => {
+      engine.chartSpan = chartSpan();
+      engine.runPark(engine.chartSpan);
+    });
+    safe('readout', () => updateReadout(performance.now() + 1000));
     requestAnimationFrame(loop);
   }
 

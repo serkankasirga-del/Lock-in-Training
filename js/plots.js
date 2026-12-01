@@ -1,14 +1,14 @@
-/* plots.js — tiny canvas plotting helpers, number formatting and colour maps. */
+/* plots.js \u2014 tiny canvas plotting helpers, number formatting and colour maps. */
 (function () {
   'use strict';
   const LIT = (globalThis.LIT = globalThis.LIT || {});
 
   const PREFIX = [
-    [1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p'], [1e-15, 'f'], [1e-18, 'a'],
+    [1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, '\u00b5'], [1e-9, 'n'], [1e-12, 'p'], [1e-15, 'f'], [1e-18, 'a'],
   ];
   function fmt(v, unit = '', sig = 3) {
-    if (v === undefined || v === null || Number.isNaN(v)) return '—';
-    if (!Number.isFinite(v)) return (v > 0 ? '∞ ' : '−∞ ') + unit;
+    if (v === undefined || v === null || Number.isNaN(v)) return '\u2014';
+    if (!Number.isFinite(v)) return (v > 0 ? '\u221e ' : '\u2212\u221e ') + unit;
     if (v === 0) return '0 ' + unit;
     const a = Math.abs(v);
     let pr = PREFIX[PREFIX.length - 1];
@@ -21,12 +21,12 @@
     let s = (v / pr[0]).toPrecision(sig);
     if (s.includes('e')) s = (+s).toString();
     if (s.includes('.') && !s.includes('e')) s = s.replace(/\.?0+$/, '');
-    return `${s.replace('-', '−')} ${pr[1]}${unit}`;
+    return `${s.replace('-', '\u2212')} ${pr[1]}${unit}`;
   }
-  /** Parse "2.5k", "10 MΩ", "3e-9", "200p" ... */
+  /** Parse "2.5k", "10 M\u03a9", "3e-9", "200p" ... */
   function parseSI(str) {
     if (typeof str !== 'string') return NaN;
-    const m = str.trim().replace('µ', 'u').replace('−', '-').match(/^([-+]?\d*\.?\d+(?:e[-+]?\d+)?)\s*([afpnumkMG]?)/i);
+    const m = str.trim().replace('\u00b5', 'u').replace('\u2212', '-').match(/^([-+]?\d*\.?\d+(?:e[-+]?\d+)?)\s*([afpnumkMG]?)/i);
     if (!m) return NaN;
     const mult = { a: 1e-18, f: 1e-15, p: 1e-12, n: 1e-9, u: 1e-6, m: 1e-3, '': 1, k: 1e3, K: 1e3, M: 1e6, G: 1e9, g: 1e9 };
     let suf = m[2];

@@ -1,5 +1,5 @@
 /*
- * engine.js — time-domain lock-in simulation.
+ * engine.js \u2014 time-domain lock-in simulation.
  *
  * The lock-in's low-pass filter is integrated explicitly (cascaded first-order
  * stages, exact discretisation) for the slowly varying part of X+jY: the

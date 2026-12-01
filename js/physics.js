@@ -1,5 +1,5 @@
 /*
- * physics.js — signal-chain model for the Lock-in / SPCM trainer.
+ * physics.js \u2014 signal-chain model for the Lock-in / SPCM trainer.
  *
  * Signal chain modelled:
  *   modulated laser  ->  sample photocurrent I(x,y)  (current source with internal
@@ -10,7 +10,7 @@
  *
  * Phasor convention: a complex amplitude a (V rms or A rms) represents the real
  * waveform  sqrt(2)*|a|*sin(2*pi*f*t + arg(a)), with t = 0 at the rising edge of
- * the reference (TTL) signal — the same convention used by DSP lock-ins that
+ * the reference (TTL) signal \u2014 the same convention used by DSP lock-ins that
  * report theta = 0 for a sine wave in phase with the reference.
  */
 (function () {
@@ -240,7 +240,7 @@
       items.push({ key: 'laser', label: 'Laser intensity noise', v: p.rin * ff * Math.abs(Idc) * g * hdet });
       items.push({ key: 'rf', label: 'Pre-amp feedback resistor', v: Math.sqrt(FOURKT * fe.G) * hbw });
       const Ys = Math.hypot(1 / p.Rs, TWO_PI * f * p.Cin);
-      items.push({ key: 'en', label: 'Pre-amp voltage noise × noise gain', v: INSTR.preampEn * (1 + fe.G * Ys) * hbw });
+      items.push({ key: 'en', label: 'Pre-amp voltage noise \u00d7 noise gain', v: INSTR.preampEn * (1 + fe.G * Ys) * hbw });
       items.push({ key: 'in', label: 'Pre-amp current noise', v: INSTR.preampIn * fe.G * hbw });
     } else {
       const x = f / fe.frc;
@@ -248,7 +248,7 @@
       const Z = fe.Rp * hrc;
       items.push({ key: 'johnson', label: 'Sample thermal + excess (1/f) noise', v: Math.sqrt(FOURKT * fe.Rp) * hrc * ff });
       items.push({ key: 'laser', label: 'Laser intensity noise', v: p.rin * ff * Math.abs(Idc) * Z * hdet });
-      items.push({ key: 'in', label: 'Lock-in input current noise × |Z|', v: INSTR.lockinIn * Z });
+      items.push({ key: 'in', label: 'Lock-in input current noise \u00d7 |Z|', v: INSTR.lockinIn * Z });
     }
     items.push({ key: 'lia', label: 'Lock-in input voltage noise', v: INSTR.lockinEn * res.noise });
     let s = 0;
