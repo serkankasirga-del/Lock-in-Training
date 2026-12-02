@@ -104,8 +104,12 @@
 
     /** Advance the lock-in filter by dt with local photocurrent I. */
     advance(dt, I) {
+      // A zero-length (or invalid) step would scale the noise by 1/sqrt(0) and
+      // poison the filter with NaN forever, so it is simply skipped.
+      if (!(dt > 0) || !Number.isFinite(dt) || !Number.isFinite(I)) return;
       const alpha = 1 - Math.exp(-dt / this.tau);
       const g = this.gFactor(alpha, dt);
+      if (!(g > 0) || !Number.isFinite(g)) return;
       const sigma = (this.noiseDensity(I) * Math.sqrt(this.enbw)) / Math.sqrt(g);
       const sat = P.satScale(this.p, this.fe, I);
       let ux = this.sigDC[0] * I * sat + sigma * P.randn();
@@ -116,6 +120,11 @@
         sy[i] += alpha * (uy - sy[i]);
         ux = sx[i];
         uy = sy[i];
+      }
+      if (!Number.isFinite(ux) || !Number.isFinite(uy)) {
+        // never let a bad value persist in the filter state: restart it from zero
+        this.sx.fill(0);
+        this.sy.fill(0);
       }
       this.t += dt;
       this.checkFlags(I, sat);
@@ -162,6 +171,7 @@
 
     /** Laser parked: run simDt seconds of simulated time. */
     runPark(simDt) {
+      if (!(simDt > 0) || !Number.isFinite(simDt)) return;
       const I = this.pcAt(this.beam.x, this.beam.y);
       let dtTotal = simDt;
       const span = this.chartSpan;
@@ -247,6 +257,7 @@
     runScan(simDt) {
       const sc = this.scan;
       if (!sc || sc.done) return;
+      if (!(simDt > 0) || !Number.isFinite(simDt)) return;
       sc.acc += simDt;
       let count = 0;
       const dwell = this.p.dwell;

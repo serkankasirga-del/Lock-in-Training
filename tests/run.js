@@ -118,5 +118,25 @@ for (const slope of [6, 12, 24]) {
   check('Scan completes with finite data', e.scan.done && finite);
 }
 
+// Regression: browsers can deliver two animation frames with the same timestamp.
+// A zero-length step must not turn the lock-in output into NaN.
+{
+  const p = { ...P.DEFAULTS };
+  const e = new Engine();
+  e.configure(p, sample);
+  e.chartSpan = 0.5;
+  e.runPark(0.016);
+  e.runPark(0);
+  e.advance(0, 1e-10);
+  e.runPark(0.016);
+  e.runScan(0);
+  const z = e.output(1e-10);
+  check('Zero-length frames keep the output finite', Number.isFinite(z[0]) && Number.isFinite(z[1]));
+  e.startScan();
+  e.runScan(0);
+  e.finishScan();
+  check('Scan after zero-length frames has finite pixels', Array.from(e.scan.X).every(Number.isFinite));
+}
+
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);
